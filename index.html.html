@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adarsh Mahal-2 - Tracker</title>
+    <style>
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+        body { background-color: #f1f3f5; margin: 0; padding: 5px; color: #212529; font-size: 11.5px; line-height: 1.2; }
+        
+        /* Login Page Styling */
+        .login-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #f1f3f5; display: flex; justify-content: center; align-items: center; z-index: 9999; }
+        .login-box { background: #ffffff; padding: 25px 30px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 100%; max-width: 340px; text-align: center; border-top: 4px solid #d32f2f; }
+        .login-box h2 { margin: 0 0 4px 0; color: #d32f2f; font-size: 20px; font-weight: bold; }
+        .login-box p { color: #6c757d; font-size: 11px; margin: 0 0 20px 0; font-weight: 500; }
+        .login-group { margin-bottom: 12px; text-align: left; }
+        .login-group label { display: block; font-weight: bold; margin-bottom: 4px; color: #495057; font-size: 11px; }
+        .login-group input { width: 100%; padding: 8px 10px; border: 1px solid #ced4da; border-radius: 4px; font-size: 13px; font-weight: bold; }
+        .login-group input:focus { border-color: #d32f2f; outline: none; }
+        .login-btn { width: 100%; background: #d32f2f; color: white; border: none; padding: 9px; border-radius: 4px; font-size: 13px; font-weight: bold; cursor: pointer; margin-top: 10px; box-shadow: 0 2px 4px rgba(211,47,47,0.2); }
+        .login-btn:hover { background: #b71c1c; }
+        .error-msg { color: #dc3545; font-weight: bold; font-size: 11px; margin-top: 10px; display: none; }
+
+        /* Main App Container */
+        .container { max-width: 100%; margin: 0 auto; background: #ffffff; padding: 10px 14px; border-radius: 6px; display: none; }
+        
+        .header-area { border-bottom: 2px solid #dee2e6; padding-bottom: 6px; margin-bottom: 6px; text-align: center; }
+        h1 { color: #d32f2f; margin: 0; font-size: 22px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; }
+        .full-address { color: #495057; font-size: 11px; font-weight: bold; margin: 3px 0 1px 0; }
+        .subtitle { color: #6c757d; font-size: 11.5px; font-weight: 500; margin: 0; }
+        
+        .config-row { display: flex; justify-content: space-between; align-items: center; background: #f8f9fa; padding: 6px 10px; border-radius: 4px; margin-bottom: 6px; border: 1px solid #e9ecef; flex-wrap: wrap; gap: 8px; }
+        .controls-section { display: flex; align-items: center; gap: 6px; font-weight: bold; font-size: 12px; }
+        .controls-section select { padding: 3px 6px; border-radius: 3px; border: 1px solid #ced4da; font-size: 11.5px; font-weight: bold; }
+        
+        .live-clock-container { color: #2e7d32; font-weight: bold; margin: 0; font-size: 12px; background: #e8f5e9; padding: 4px 10px; border-radius: 4px; border: 1px solid #c8e6c9; display: flex; align-items: center; gap: 4px; }
+        
+        .flag-container { width: 32px; height: 21px; display: inline-block; position: relative; overflow: hidden; border: 1px solid #ddd; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .flag-wave { width: 100%; height: 100%; background-image: linear-gradient(#FF9933 33.3%, #ffffff 33.3%, #ffffff 66.6%, #128807 66.6%); position: relative; animation: wave 1s infinite linear; }
+        .flag-wave::after { content: ""; position: absolute; top: 33.3%; left: 50%; transform: translate(-50%, -10%); width: 6px; height: 6px; border: 1px solid #000080; border-radius: 50%; background: repeating-conic-gradient(from 0deg, #000080 0deg 15deg, transparent 15deg 30deg); }
+        @keyframes wave { 0% { transform: translateX(0); } 50% { transform: translateX(-1px); } 100% { transform: translateX(0); } }
+
+        .refresh-btn { background-color: #dc3545; color: white; border: none; padding: 4px 10px; border-radius: 3px; font-size: 11.5px; cursor: pointer; font-weight: bold; }
+        .refresh-btn:hover { background-color: #bd2130; }
+
+        .dashboard { display: flex; justify-content: space-between; gap: 6px; margin-bottom: 6px; }
+        .stat-box { flex: 1; background: #f8f9fa; border: 1px solid #dee2e6; padding: 6px; border-radius: 4px; text-align: center; }
+        .stat-box.highlight-received { background: #e8f5e9; border-color: #c8e6c9; }
+        .stat-box.highlight-fine { background: #e3f2fd; border-color: #bbdefb; }
+        .stat-box.highlight-grand { background: #e0f2f1; border-color: #b2dfdb; }
+        .stat-box.highlight-expense { background: #ffebee; border-color: #ffcdd2; }
+        .stat-box.highlight-savings { background: #f3e5f5; border-color: #e1bee7; }
+        
+        .stat-box h3 { margin: 0 0 2px 0; font-size: 10px; color: #495057; text-transform: uppercase; }
+        .stat-box p { margin: 0; font-size: 14px; font-weight: bold; }
+        .stat-box.highlight-received p { color: #2e7d32; }
+        .stat-box.highlight-fine p { color: #1565c0; }
+        .stat-box.highlight-grand p { color: #00695c; }
+        .stat-box.highlight-expense p { color: #c62828; }
+        .stat-box.highlight-savings p { color: #4a148c; }
+
+        .yearly-grand-summary { display: flex; justify-content: space-between; background: #212529; color: white; padding: 8px 15px; border-radius: 4px; margin-bottom: 8px; font-size: 12px; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .yearly-grand-summary span span { color: #ffc107; margin-left: 4px; font-size: 13.5px; }
+
+        .summary-board { background: #fff3e0; border: 1px solid #ffe0b2; padding: 10px; border-radius: 4px; margin-bottom: 8px; }
+        .summary-board h2 { margin: 0 0 8px 0; font-size: 12px; color: #e65100; font-weight: bold; text-align: center; border-bottom: 1px dashed #ffb74d; padding-bottom: 4px; }
+        .summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+        .summary-item { background: #ffffff; border: 1px solid #ffe0b2; padding: 6px 8px; border-radius: 4px; font-size: 11px; text-align: left; box-shadow: 0 1px 2px rgba(0,0,0,0.05); cursor: pointer; transition: all 0.2s ease; }
+        .summary-item:hover { background: #fff8e1; border-color: #ffb74d; transform: translateY(-1px); }
+        .summary-item strong { color: #e65100; font-size: 11.5px; }
+
+        .bottom-flex-layout { display: flex; gap: 10px; margin-bottom: 8px; align-items: stretch; }
+        
+        .chart-section { flex: 1; background: #ffffff; border: 1px solid #dee2e6; padding: 10px; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; flex-direction: column; justify-content: space-between; margin-bottom: 0; }
+        .chart-section h2 { margin: 0 0 8px 0; font-size: 12px; color: #333; font-weight: bold; text-align: center; }
+        .chart-container { display: flex; justify-content: space-between; align-items: flex-end; height: 140px; padding: 10px 15px; background: #fafafa; border-radius: 4px; border: 1px solid #e9ecef; gap: 4px; flex-grow: 1; }
+        .chart-month-column { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; position: relative; cursor: pointer; }
+        .chart-bars-wrapper { display: flex; align-items: flex-end; gap: 3px; height: 100px; width: 100%; justify-content: center; }
+        .chart-bar { width: 12px; border-radius: 2px 2px 0 0; transition: height 0.3s ease; position: relative; }
+        .chart-bar.income { background-color: #2e7d32; }
+        .chart-bar.expense { background-color: #c62828; }
+        .chart-month-label { font-size: 9.5px; font-weight: bold; margin-top: 5px; color: #495057; }
+        .chart-alert { position: absolute; top: -14px; font-size: 11px; }
+        .chart-legend { display: flex; justify-content: center; gap: 12px; font-size: 10px; font-weight: bold; margin-top: 8px; color: #495057; flex-wrap: wrap; }
+        .legend-dot { width: 10px; height: 11px; display: inline-block; border-radius: 2px; vertical-align: middle; margin-right: 4px; }
+        .income-dot { background-color: #2e7d32; }
+        .expense-dot { background-color: #c62828; }
+        .chart-bar:hover::after { content: attr(data-value); position: absolute; top: -22px; left: 50%; transform: translateX(-50%); background: #333; color: #fff; padding: 2px 5px; font-size: 9px; border-radius: 3px; z-index: 10; white-space: nowrap; }
+
+        .expense-section { flex: 1; background: #fdf2f2; border: 1px solid #f5c6cb; padding: 10px; border-radius: 4px; margin-bottom: 0; display: flex; flex-direction: column; }
+        .expense-section h2 { margin: 0 0 6px 0; font-size: 12px; color: #c62828; font-weight: bold; }
+        .expense-form { display: flex; gap: 6px; margin-bottom: 6px; }
+        .expense-form input { padding: 4px 6px; border: 1px solid #ced4da; border-radius: 3px; font-size: 11px; }
+        .expense-form input[type="text"] { flex: 2; }
+        .expense-form input[type="number"] { flex: 1; }
+        .expense-form button { background: #c62828; color: white; border: none; padding: 4px 10px; border-radius: 3px; font-weight: bold; cursor: pointer; font-size: 11px; }
+        .expense-table { width: 100%; background: white; border: 1px solid #dee2e6; border-collapse: collapse; }
+        .expense-table th { background: #c62828; font-size: 11px; padding: 4px; color: white; border: 1px solid #dee2e6; }
+        .expense-table td { padding: 4px; font-size: 11px; border: 1px solid #dee2e6; }
+        .delete-btn { background: none; border: none; color: #c62828; cursor: pointer; font-weight: bold; font-size: 11px; }
+
+        .table-responsive { width: 100%; overflow-x: auto; margin-bottom: 6px; display: block; }
+        
+        table#maintenance-table { width: auto; border-collapse: collapse; font-size: 11px; margin-top: 4px; }
+        table#maintenance-table th { background-color: #343a40; color: white; padding: 7px 12px; font-weight: 600; text-align: left; font-size: 11.5px; white-space: nowrap; border: 1px solid #dee2e6; }
+        table#maintenance-table td { padding: 6px 12px; border: 1px solid #dee2e6; vertical-align: middle; white-space: nowrap; }
+        table#maintenance-table tr:nth-child(even) { background-color: #f8f9fa; }
+        
+        .col-sr { text-align: center; min-width: 45px; }
+        .col-name { text-align: left; font-weight: bold; min-width: 170px; }
+        .col-blk { text-align: center; min-width: 50px; }
+        .col-flat { text-align: center; min-width: 55px; }
+        .col-sqft { text-align: right; min-width: 65px; }
+        .col-rate { text-align: right; min-width: 55px; }
+        .col-maint { text-align: right; min-width: 75px; font-weight: bold; }
+        .col-status { text-align: center; min-width: 70px; }
+        .col-late { text-align: center; min-width: 75px; }
+        .col-extra { text-align: center; min-width: 85px; }
+        .col-type { text-align: center; min-width: 110px; }
+        .col-finemonth { text-align: center; min-width: 110px; }
+        .col-total { text-align: right; min-width: 85px; font-weight: bold; }
+
+        .extra-input { width: 65px; padding: 2px 4px; font-size: 10.5px; text-align: right; border: 1px solid #ccc; border-radius: 2px; font-weight: bold; color: #b71c1c; background-color: #fff; }
+        .extra-input:focus { border-color: #d32f2f; outline: none; }
+        .extra-input:disabled { background-color: #f1f1f1; color: #777; border-color: #ddd; cursor: not-allowed; }
+
+        .type-select { font-size: 10.5px; padding: 2px 4px; border-radius: 2px; border: 1px solid #ccc; font-weight: bold; width: 95px; background-color: #fff; cursor: pointer; }
+        .type-select:disabled { background-color: #f1f1f1; color: #777; border-color: #ddd; cursor: not-allowed; }
+
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        
+        .status-btn { background-color: #ff9800; color: white; border: none; padding: 2px 8px; border-radius: 2px; cursor: pointer; font-weight: bold; font-size: 10px; width: 56px; text-align: center; }
+        .status-btn.paid { background-color: #2e7d32 !important; color: white !important; }
+        
+        .fine-container { display: flex; align-items: center; justify-content: center; gap: 4px; }
+        .fine-checkbox { width: 13px; height: 13px; cursor: pointer; margin: 0; }
+        .fine-label { font-size: 9px; font-weight: bold; color: #c62828; background: #ffebee; padding: 1px 4px; border-radius: 2px; display: inline-block; }
+        .fine-label.fine-paid { display: none; }
+        
+        .fine-month-select { font-size: 10px; padding: 2px 4px; border-radius: 2px; border: 1px solid #ccc; font-weight: bold; width: 90px; background-color: #fff; cursor: pointer; }
+        .fine-month-select:disabled { background-color: #f1f1f1; color: #777; border-color: #ddd; cursor: not-allowed; }
+
+        .btn-container { margin-top: 10px; display: flex; justify-content: flex-end; gap: 12px; align-items: center; }
+        .submit-btn { background-color: #ffc107; color: #212529; border: none; padding: 7px 16px; font-size: 12px; border-radius: 4px; cursor: pointer; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .submit-btn.submitted { background-color: #28a745; color: white; cursor: pointer; }
+        
+        .unlock-btn { background-color: #6c757d; color: white; border: none; padding: 7px 16px; font-size: 12px; border-radius: 4px; cursor: pointer; font-weight: bold; display: none; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .unlock-btn:hover { background-color: #5a6268; }
+
+        .print-btn { background-color: #007bff; color: white; border: none; padding: 7px 16px; font-size: 12px; border-radius: 4px; cursor: pointer; font-weight: bold; opacity: 0.5; pointer-events: none; }
+        .backup-btn { background-color: #2e7d32; color: white; border: none; padding: 7px 16px; font-size: 12px; border-radius: 4px; cursor: pointer; font-weight: bold; opacity: 0.5; pointer-events: none; }
+        .active-action { opacity: 1 !important; pointer-events: auto !important; }
+
+        .submit-status-banner { font-size: 12px; font-weight: bold; color: #2e7d32; margin-right: auto; background: #e8f5e9; padding: 4px 10px; border-radius: 4px; border: 1px solid #c8e6c9; display: none; }
+
+        @media (max-width: 992px) {
+            .summary-grid { grid-template-columns: repeat(2, 1fr); }
+            .bottom-flex-layout { flex-direction: column; }
+            .yearly-grand-summary { flex-direction: column; gap: 4px; text-align: center; }
+            .controls-section { flex-wrap: wrap; }
+        }
+
+        @media print {
+            @page { size: A4 vertical; margin: 0.2cm; }
+            html, body { font-size: 10px; background: white; padding: 0; line-height: 1.15; }
+            .container { box-shadow: none; padding: 0; width: 100%; }
+            .login-screen { display: none !important; } 
+            .container { display: block !important; }
+            .header-area { display: block !important; text-align: center; border-bottom: 2px solid #333; margin-bottom: 10px; }
+            h1 { font-size: 24px !important; color: #000 !important; }
+            .full-address { font-size: 12px !important; color: #222 !important; margin: 4px 0; }
+            
+            .summary-board, .chart-section, .yearly-grand-summary { display: none !important; }
+            .bottom-flex-layout { display: block !important; }
+            .expense-section { width: 100% !important; }
+            .btn-container, .controls-section, .refresh-btn, .expense-form, .delete-btn { display: none !important; }
+            .config-row { justify-content: center; padding: 4px; margin-bottom: 4px; }
+            .live-clock-container, .flag-container { display: none !important; }
+            .dashboard, .expense-section { margin-bottom: 4px; gap: 4px; }
+            .stat-box { padding: 4px; }
+            .stat-box p { font-size: 12px; }
+            table#maintenance-table { width: 100%; }
+            .status-btn { border: 1px solid #aaa; color: #333 !important; background: transparent !important; font-size: 10px; width: auto; padding: 0px; }
+            .status-btn.paid::after { content: "Paid"; }
+            .status-btn:not(.paid)::after { content: "Unpaid"; }
+            .fine-checkbox { display: none; }
+            
+            .extra-input { border: none !important; background: transparent !important; text-align: right; width: auto; font-size: 10px; color: #000 !important; }
+            .type-select { border: none !important; background: transparent !important; appearance: none; -webkit-appearance: none; font-size: 10px; color: #000 !important; width: auto; padding: 0; }
+            
+            .fine-month-select { border: none; background: transparent; appearance: none; -webkit-appearance: none; color: #d32f2f !important; font-weight: bold; width: auto; padding: 0; text-align: center; font-size: 10px; }
+            .fine-month-select:disabled { color: #777 !important; }
+            table#maintenance-table td, table#maintenance-table th { padding: 5px 6px; border: 0.5px solid #bbb; }
+            th { background-color: #222 !important; font-size: 10.5px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-screen" id="loginScreenArea">
+    <div class="login-box">
+        <h2>Adarsh Mahal-2</h2>
+        <p>Financial Management Tracker Login</p>
+        
+        <div class="login-group">
+            <label>User ID</label>
+            <input type="text" id="loginUserId" placeholder="Enter ID" onkeypress="handleLoginKeyPress(event)">
+        </div>
+        
+        <div class="login-group">
+            <label>Password</label>
+            <input type="password" id="loginPassword" placeholder="Enter Password" onkeypress="handleLoginKeyPress(event)">
+        </div>
+        
+        <button class="login-btn" onclick="checkApplicationLogin()">Verify & Login</button>
+        <div class="error-msg" id="loginErrorMessage">❌ Invalid User ID or Password!</div>
+    </div>
+</div>
+
+<div class="container" id="mainAppDashboard">
+    <div class="header-area">
+        <h1>Adarsh Mahal-2</h1>
+        <div class="full-address">Adarsh Nagar, Konnagar, Hooghly, West Bengal - PIN 712246</div>
+        <div class="subtitle">Monthly Maintenance & Expenditure Financial Tracker</div>
+    </div>
+    
+    <div class="config-row">
+        <div class="controls-section">
+            <label for="year-select">वर्ष: </label>
+            <select id="year-select" onchange="changeFilter()">
+                <option value="Optional">-- Optional --</option>
+                <option value="2026" selected>2026</option>
+                <option value="2027">2027</option>
+            </select>
+
+            <label for="month-select">महीना: </label>
+            <select id="month-select" onchange="changeFilter()">
+                <option value="Optional">-- Optional --</option>
+                <option value="January">January</option>
+                <option value="February">February</option>
+                <option value="March">March</option>
+                <option value="April">April</option>
+                <option value="May">May</option>
+                <option value="June" selected>June</option>
+                <option value="July">July</option>
+                <option value="August">August</option>
+                <option value="September">September</option>
+                <option value="October">October</option>
+                <option value="November">November</option>
+                <option value="December">December</option>
+            </select>
+
+            <label for="view-filter">दिखाएं: </label>
+            <select id="view-filter" onchange="changeFilter()">
+                <option value="all" selected>All Members</option>
+                <option value="paidOnly">Paid Members Only</option>
+                <option value="unpaidOnly">Unpaid Members Only</option>
+                <option value="fine">With Late Fine (+₹50)</option>
+            </select>
+
+            <button class="refresh-btn" onclick="refreshCurrentMonthOnly()">🔄 Refresh Current Month</button>
+            
+            <div class="flag-container" title="Jai Hind!">
+                <div class="flag-wave"></div>
+            </div>
+        </div>
+        
+        <div class="live-clock-container">
+            ⏱ <span id="live-clock">Loading Clock...</span>
+        </div>
+    </div>
+
+    <div class="summary-board">
+        <h2>Month-wise Collection Summary (Click on any month to view data)</h2>
+        <div class="summary-grid" id="summary-grid-area"></div>
+    </div>
+
+    <div class="yearly-grand-summary">
+        <span>📊 YEARLY TOTAL COLLECTION (All Months): <span id="yr-grand-income">₹ 0.00</span></span>
+        <span>💸 YEARLY TOTAL EXPENDITURE (All Months): <span id="yr-grand-expense">₹ 0.00</span></span>
+        <span>💰 YEARLY NET BALANCE (बचत): <span id="yr-grand-balance">₹ 0.00</span></span>
+    </div>
+
+    <div class="bottom-flex-layout">
+        <div class="expense-section">
+            <h2>Add Monthly Expenditure (<span id="expense-month-label">June</span> के खर्चे)</h2>
+            <div class="expense-form">
+                <input type="text" id="expense-title" placeholder="खर्च का विवरण (e.g. Electricity Bill)">
+                <input type="number" id="expense-amount" placeholder="रकम (₹)">
+                <button onclick="addExpense()">➕ Add Expense</button>
+            </div>
+            <table style="width: 100%; background: white; border: 1px solid #dee2e6; border-collapse: collapse;">
+                <thead>
+                    <tr style="background: #c62828; color: white; font-size: 11px;">
+                        <th style="padding: 4px; border: 1px solid #dee2e6; text-align: left;">विवरण (Description)</th>
+                        <th class="text-right" style="width: 100px; padding: 4px; border: 1px solid #dee2e6;">रकम</th>
+                        <th class="text-center" style="width: 40px; padding: 4px; border: 1px solid #dee2e6;">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="expense-list"></tbody>
+            </table>
+        </div>
+
+        <div class="chart-section">
+            <h2>Month-wise Comparison: Collection (आय) vs Expenditure (खर्च)</h2>
+            <div class="chart-container" id="chart-container-area"></div>
+            <div class="chart-legend">
+                <span><span class="legend-dot income-dot"></span>Collection (Income)</span>
+                <span><span class="legend-dot expense-dot"></span>Expenditure (Expense)</span>
+                <span>⚠️ Expenditure More</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard">
+        <div class="stat-box"><h3>Paid Members</h3><p id="total-members">0 / 34</p></div>
+        <div class="stat-box"><h3>Maint. Target</h3><p id="maint-target">₹ 0.00</p></div>
+        <div class="stat-box highlight-received"><h3>Maint. Received</h3><p id="maint-received">₹ 0.00</p></div>
+        <div class="stat-box highlight-fine"><h3>Fine Collected</h3><p id="fine-received">₹ 0.00</p></div>
+        <div class="stat-box highlight-grand"><h3>Grand Total Recd</h3><p id="grand-total">₹ 0.00</p></div>
+        <div class="stat-box highlight-expense"><h3>Total Expense</h3><p id="total-expense">₹ 0.00</p></div>
+        <div class="stat-box highlight-savings"><h3>Net Savings</h3><p id="net-savings">₹ 0.00</p></div>
+    </div>
+
+    <div class="table-responsive">
+        <table id="maintenance-table">
+            <thead>
+                <tr>
+                    <th class="col-sr">Sr</th>
+                    <th class="col-name">Name</th>
+                    <th class="col-blk">Blk</th>
+                    <th class="col-flat">Flat</th>
+                    <th class="col-sqft">Sq.Ft</th>
+                    <th class="col-rate">Rate</th>
+                    <th class="col-maint">Maint.</th>
+                    <th class="col-status">Status</th>
+                    <th class="col-late">Late?</th>
+                    <th class="col-extra">Extra Collection (₹)</th>
+                    <th class="col-type">Collection Type</th>
+                    <th class="col-finemonth">Fine Month View</th>
+                    <th class="col-total">Total</th>
+                </tr>
+            </thead>
+            <tbody id="table-body"></tbody>
+        </table>
+    </div>
+
+    <div class="btn-container">
+        <div class="submit-status-banner" id="submit-status-banner"></div>
+        <button class="submit-btn" id="submit-action-btn" onclick="submitCurrentMonthData()">🔒 Submit & Lock Month Data</button>
+        <button class="unlock-btn" id="unlock-action-btn" onclick="unlockCurrentMonthData()">🔓 Unlock Month Data</button>
+        <button class="backup-btn" id="excel-action-btn" onclick="exportToCSV()">Export Excel (CSV)</button>
+        <button class="print-btn" id="print-action-btn" onclick="handlePrintAndSave()">Print & Auto-Save Backup</button>
+    </div>
+</div>
+
+<script>
+    const membersData = [
+        { sr: 1, name: "Rahul Kumar", block: "A", flat: "9", sqft: 888, rate: 0.7, value: 621.6 },
+        { sr: 2, name: "Pankaj kr Sharma", block: "A", flat: "12", sqft: 888, rate: 0.7, value: 621.6 },
+        { sr: 3, name: "Deepak Kr Choudhary", block: "A", flat: "11", sqft: 925, rate: 0.7, value: 647.5 },
+        { sr: 4, name: "Santosh kr Gupta", block: "A", flat: "7", sqft: 925, rate: 0.7, value: 647.5 },
+        { sr: 5, name: "Rahul Yadav", block: "A", flat: "1", sqft: 914, rate: 0.7, value: 639.8 },
+        { sr: 6, name: "Ranjit Kr Singh", block: "A", flat: "8", sqft: 888, rate: 0.7, value: 621.6 },
+        { sr: 7, name: "Manoj Shukla", block: "A", flat: "4", sqft: 914, rate: 0.7, value: 639.8 },
+        { sr: 8, name: "Rajiv kr Singh", block: "A", flat: "3", sqft: 888, rate: 0.7, value: 621.6 },
+        { sr: 9, name: "Vasudeo Ojha", block: "A", flat: "10", sqft: 914, rate: 0.7, value: 639.8 },
+        { sr: 10, name: "Vijendra Singh", block: "A", flat: "G", sqft: 817, rate: 0.7, value: 571.9 },
+        { sr: 11, name: "Gulab Chand Gupta", block: "A", flat: "3", sqft: 925, rate: 0.7, value: 647.5 },
+        { sr: 12, name: "Ashok Tewar", block: "B", flat: "10", sqft: 736, rate: 0.7, value: 515.2 },
+        { sr: 13, name: "Janardhan Mishra", block: "B", flat: "6", sqft: 736, rate: 0.7, value: 515.2 },
+        { sr: 14, name: "Shyam Sundar", block: "B", flat: "7", sqft: 660, rate: 0.7, value: 462.0 },
+        { sr: 15, name: "Bhupendra Choudhary", block: "B", flat: "2", sqft: 736, rate: 0.7, value: 515.2 },
+        { sr: 16, name: "Awadh kumar", block: "B", flat: "9", sqft: 603, rate: 0.7, value: 422.1 },
+        { sr: 17, name: "Sanjay Singh", block: "B", flat: "5", sqft: 603, rate: 0.7, value: 422.1 },
+        { sr: 18, name: "Pawan Kumar Mandal", block: "B", flat: "11", sqft: 660, rate: 0.7, value: 462.0 },
+        { sr: 19, name: "Manish kumar", block: "B", flat: "15", sqft: 660, rate: 0.7, value: 462.0 },
+        { sr: 20, name: "Pankaj Kr Shaw", block: "B", flat: "1", sqft: 582, rate: 0.7, value: 407.4 },
+        { sr: 21, name: "Rakesh Bhinde", block: "B", flat: "8", sqft: 450, rate: 0.7, value: 315.0 },
+        { sr: 22, name: "Sunil Pandey", block: "B", flat: "17", sqft: 620, rate: 0.7, value: 434.0 },
+        { sr: 23, name: "Madhukant Jha", block: "B", flat: "16", sqft: 451, rate: 0.7, value: 315.7 },
+        { sr: 24, name: "Prabhu Nath Singh", block: "B", flat: "3", sqft: 660, rate: 0.7, value: 462.0 },
+        { sr: 25, name: "B K Singh", block: "B", flat: "G", sqft: 850, rate: 0.7, value: 595.0 },
+        { sr: 26, name: "Nandh Lal Shaw", block: "B", flat: "4", sqft: 451, rate: 0.7, value: 315.7 },
+        { sr: 27, name: "Ranjan Kr Pandey", block: "B", flat: "14", sqft: 736, rate: 0.7, value: 515.2 },
+        { sr: 28, name: "Randhir Kr Pandey", block: "B", flat: "18", sqft: 480, rate: 0.7, value: 336.0 },
+        { sr: 29, name: "Shop No.1", block: "-", flat: "-", sqft: 230, rate: 0.35, value: 80.5 },
+        { sr: 30, name: "Shop No.2", block: "-", flat: "-", sqft: 286, rate: 0.35, value: 100.1 },
+        { sr: 31, name: "Shop No.3&4", block: "-", flat: "-", sqft: 286, rate: 0.35, value: 100.1 },
+        { sr: 32, name: "Chandan kumar Gupta", block: "A", flat: "11", sqft: 925, rate: 0.7, value: 647.5 },
+        { sr: 33, name: "Pushpendra Mishra", block: "B", flat: "G", sqft: 938, rate: 0.7, value: 656.6 },
+        { sr: 34, name: "Shakti Singh", block: "A", flat: "G", sqft: 631, rate: 0.7, value: 441.7 }
+    ];
+
+    const monthsArray = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    const collectionTypes = ["Maintenance", "Festival Chanda", "Electrical", "Others"];
+    
+    let trackerDatabase = JSON.parse(localStorage.getItem('AM2_trackerDatabase')) || {};
+    let expenseDatabase = JSON.parse(localStorage.getItem('AM2_expenseDatabase')) || {};
+    let submissionDatabase = JSON.parse(localStorage.getItem('AM2_submissionDatabase')) || {};
+
+    function checkApplicationLogin() {
+        const userIdInput = document.getElementById('loginUserId').value.trim();
+        const passwordInput = document.getElementById('loginPassword').value;
+        const errorArea = document.getElementById('loginErrorMessage');
+
+        if (userIdInput === "admin" && passwordInput === "1234") {
+            document.getElementById('loginScreenArea').style.display = 'none';
+            document.getElementById('mainAppDashboard').style.display = 'block';
+            errorArea.style.display = 'none';
+            
+            startLiveClock();
+            renderTable();
+        } else {
+            errorArea.style.display = 'block';
+        }
+    }
+
+    function handleLoginKeyPress(event) {
+        if (event.key === "Enter") {
+            checkApplicationLogin();
+        }
+    }
+
+    function startLiveClock() {
+        setInterval(() => {
+            const now = new Date();
+            const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true };
+            const clockEl = document.getElementById('live-clock');
+            if(clockEl) clockEl.innerText = now.toLocaleString('en-IN', options);
+        }, 1000);
+    }
+
+    function saveToLocalStorage() {
+        localStorage.setItem('AM2_trackerDatabase', JSON.stringify(trackerDatabase));
+        localStorage.setItem('AM2_expenseDatabase', JSON.stringify(expenseDatabase));
+        localStorage.setItem('AM2_submissionDatabase', JSON.stringify(submissionDatabase));
+    }
+
+    function getStorageKey() {
+        const year = document.getElementById('year-select').value;
+        const month = document.getElementById('month-select').value;
+        return `${year}_${month}`;
+    }
+
+    function getDefaultFineMonth() {
+        const month = document.getElementById('month-select').value;
+        return month === "Optional" ? "General" : month;
+    }
+
+    function initMonthState(targetKey, defaultMonthName) {
+        if (!trackerDatabase[targetKey]) {
+            trackerDatabase[targetKey] = membersData.map(m => ({ 
+                ...m, 
+                isPaid: false, 
+                hasFine: false,
+                extraRecd: 0,
+                collectionType: "Maintenance",
+                fineMonth: defaultMonthName
+            }));
+        } else {
+            trackerDatabase[targetKey] = trackerDatabase[targetKey].map(m => ({
+                ...m,
+                extraRecd: m.extraRecd || 0,
+                collectionType: m.collectionType || "Maintenance"
+            }));
+        }
+        if (!expenseDatabase[targetKey]) {
+            expenseDatabase[targetKey] = [];
+        }
+        return trackerDatabase[targetKey];
+    }
+
+    function initCurrentState() {
+        const key = getStorageKey();
+        const defaultMonth = getDefaultFineMonth();
+        return initMonthState(key, defaultMonth);
+    }
+
+    function refreshCurrentMonthOnly() {
+        const month = document.getElementById('month-select').value;
+        if (confirm(`क्या आप सचमुच सिर्फ ${month} महीने का डेटा रीफ्रेश करना चाहते हैं?`)) {
+            const key = getStorageKey();
+            delete trackerDatabase[key];
+            delete expenseDatabase[key];
+            delete submissionDatabase[key];
+            initMonthState(key, month);
+            saveToLocalStorage();
+            renderTable();
+        }
+    }
+
+    function submitCurrentMonthData() {
+        const key = getStorageKey();
+        const month = document.getElementById('month-select').value;
+        submissionDatabase[key] = { isSubmitted: true, timestamp: new Date().toLocaleString() };
+        saveToLocalStorage();
+        alert(`🎉 ${month} महीने का डेटा परमानेंटली मेमोरी में सबमिट और लॉक कर दिया गया है!`);
+        renderTable();
+    }
+
+    function unlockCurrentMonthData() {
+        const key = getStorageKey();
+        const month = document.getElementById('month-select').value;
+        if (confirm(`क्या आप सुधार करने के लिए ${month} महीने के डेटा को अनलॉक करना चाहते हैं?`)) {
+            if (submissionDatabase[key]) submissionDatabase[key].isSubmitted = false;
+            saveToLocalStorage();
+            alert(`🔓 ${month} महीने का डेटा अनलॉक हो गया है।`);
+            renderTable();
+        }
+    }
+
+    function selectMonthDirectly(selectedMonthName) {
+        document.getElementById('month-select').value = selectedMonthName;
+        renderTable();
+    }
+
+    function addExpense() {
+        const key = getStorageKey();
+        if (submissionDatabase[key]?.isSubmitted) { alert("यह महीना सबमिट हो चुका है!"); return; }
+
+        const titleInput = document.getElementById('expense-title');
+        const amountInput = document.getElementById('expense-amount');
+        const title = titleInput.value.trim();
+        const amount = parseFloat(amountInput.value);
+
+        if (!title || isNaN(amount) || amount <= 0) { alert("कृपया सही विवरण भरें!"); return; }
+
+        expenseDatabase[key].push({ title, amount });
+        titleInput.value = ''; amountInput.value = '';
+        saveToLocalStorage();
+        renderTable();
+    }
+
+    function deleteExpense(index) {
+        const key = getStorageKey();
+        if (submissionDatabase[key]?.isSubmitted) { alert("यह महीना लॉक है!"); return; }
+        expenseDatabase[key].splice(index, 1);
+        saveToLocalStorage();
+        renderTable();
+    }
+
+    function updateMemberExtra(index, value) {
+        const key = getStorageKey();
+        if (submissionDatabase[key]?.isSubmitted) return;
+        
+        let extraAmt = parseFloat(value);
+        if (isNaN(extraAmt) || extraAmt < 0) extraAmt = 0;
+        
+        trackerDatabase[key][index].extraRecd = extraAmt;
+        saveToLocalStorage();
+        calculateDynamicSumsOnly();
+    }
+
+    function updateCollectionType(index, value) {
+        const key = getStorageKey();
+        if (submissionDatabase[key]?.isSubmitted) return;
+        trackerDatabase[key][index].collectionType = value;
+        saveToLocalStorage();
+    }
+
+    function calculateDynamicSumsOnly() {
+        const key = getStorageKey();
+        const fullMonthData = trackerDatabase[key];
+        const viewFilter = document.getElementById('view-filter').value;
+        
+        let totalMaintTarget = 0, maintReceived = 0, fineReceived = 0, totalExtraRecd = 0, filteredCount = 0, paidCount = 0;
+
+        if(fullMonthData) {
+            fullMonthData.forEach((member, index) => {
+                // Count overall totals from backend data
+                if (member.isPaid) {
+                    paidCount++;
+                }
+
+                // Check dropdown filters to see what is displayed or skipped
+                if (viewFilter === 'fine' && !member.hasFine) return;
+                if (viewFilter === 'paidOnly' && !member.isPaid) return;
+                if (viewFilter === 'unpaidOnly' && member.isPaid) return;
+
+                filteredCount++;
+                totalMaintTarget += member.value;
+                if (member.isPaid) {
+                    maintReceived += member.value;
+                    if (member.hasFine) fineReceived += 50;
+                    totalExtraRecd += (member.extraRecd || 0);
+                }
+
+                const rowTotalSpan = document.getElementById(`row-total-${index}`);
+                const fineAmount = member.hasFine ? 50 : 0;
+                const extraAmount = member.isPaid ? (member.extraRecd || 0) : 0;
+                const totalPayableRow = member.value + fineAmount + extraAmount;
+
+                if (rowTotalSpan) {
+                    rowTotalSpan.innerText = `₹${totalPayableRow.toFixed(1)}`;
+                    rowTotalSpan.style.color = member.isPaid ? '#2e7d32' : '#333';
+                }
+            });
+        }
+
+        const keyExpense = getStorageKey();
+        let totalExpense = 0;
+        (expenseDatabase[keyExpense] || []).forEach(exp => totalExpense += exp.amount);
+
+        const grandTotal = maintReceived + fineReceived + totalExtraRecd;
+        const netSavings = grandTotal - totalExpense;
+
+        const totalMemBox = document.getElementById('total-members');
+        // Always show paid / total available members from active database
+        if(totalMemBox) totalMemBox.innerText = `${paidCount} / 34`;
+        
+        document.getElementById('maint-target').innerText = '₹ ' + totalMaintTarget.toFixed(2);
+        document.getElementById('maint-received').innerText = '₹ ' + maintReceived.toFixed(2);
+        document.getElementById('fine-received').innerText = '₹ ' + fineReceived.toFixed(2);
+        document.getElementById('grand-total').innerText = '₹ ' + grandTotal.toFixed(2);
+        document.getElementById('total-expense').innerText = '₹ ' + totalExpense.toFixed(2);
+        document.getElementById('net-savings').innerText = '₹ ' + netSavings.toFixed(2);
+
+        updateSummaryBoard();
+        renderComparisonChart();
+        calculateYearlyGrandTotals();
+    }
+
+    function calculateYearlyGrandTotals() {
+        const year = document.getElementById('year-select').value;
+        let grandYearlyIncome = 0;
+        let grandYearlyExpense = 0;
+
+        monthsArray.forEach(mName => {
+            const mKey = `${year}_${mName}`;
+            const mData = trackerDatabase[mKey];
+            const eData = expenseDatabase[mKey] || [];
+            
+            if (mData) {
+                mData.forEach(m => {
+                    if (m.isPaid) {
+                        grandYearlyIncome += m.value;
+                        if (m.hasFine) grandYearlyIncome += 50;
+                        grandYearlyIncome += (m.extraRecd || 0);
+                    }
+                });
+            }
+            eData.forEach(e => grandYearlyExpense += e.amount);
+        });
+
+        document.getElementById('yr-grand-income').innerText = '₹ ' + grandYearlyIncome.toLocaleString('en-IN', {minimumFractionDigits: 2});
+        document.getElementById('yr-grand-expense').innerText = '₹ ' + grandYearlyExpense.toLocaleString('en-IN', {minimumFractionDigits: 2});
+        document.getElementById('yr-grand-balance').innerText = '₹ ' + (grandYearlyIncome - grandYearlyExpense).toLocaleString('en-IN', {minimumFractionDigits: 2});
+    }
+
+    function updateSummaryBoard() {
+        const year = document.getElementById('year-select').value;
+        const gridArea = document.getElementById('summary-grid-area');
+        if (!gridArea) return;
+        gridArea.innerHTML = '';
+
+        monthsArray.forEach(mName => {
+            const mKey = `${year}_${mName}`;
+            const mData = trackerDatabase[mKey];
+            const eData = expenseDatabase[mKey] || [];
+            
+            let mRecd = 0, fRecd = 0, extRecd = 0, totalExp = 0;
+            if (mData) {
+                mData.forEach(m => { 
+                    if (m.isPaid) { 
+                        mRecd += m.value; 
+                        if (m.hasFine) fRecd += 50; 
+                        extRecd += (m.extraRecd || 0);
+                    } 
+                });
+            }
+            eData.forEach(e => totalExp += e.amount);
+
+            const totalRecd = mRecd + fRecd + extRecd;
+            const netSave = totalRecd - totalExp;
+            const currentSelectedMonth = document.getElementById('month-select').value;
+
+            const item = document.createElement('div');
+            item.className = 'summary-item';
+            item.setAttribute('onclick', `selectMonthDirectly('${mName}')`);
+            
+            if(mName === currentSelectedMonth) item.setAttribute('style', 'background: #eaf2ff; border: 1px solid #2196f3; box-shadow: 0 2px 4px rgba(33, 150, 243, 0.2); font-weight: bold;');
+            
+            item.innerHTML = `
+                <strong>${mName}</strong> ${submissionDatabase[mKey]?.isSubmitted ? '🔒' : ''}<br>
+                In: ₹${totalRecd.toFixed(0)} | Out: ₹${totalExp.toFixed(0)}<br>
+                <strong>Bal: ₹${netSave.toFixed(0)}</strong>
+            `;
+            gridArea.appendChild(item);
+        });
+    }
+
+    function renderComparisonChart() {
+        const year = document.getElementById('year-select').value;
+        const chartArea = document.getElementById('chart-container-area');
+        if (!chartArea) return;
+        chartArea.innerHTML = '';
+
+        let maxVal = 1000;
+        let monthlyTotals = [];
+
+        monthsArray.forEach(mName => {
+            const mKey = `${year}_${mName}`;
+            const mData = trackerDatabase[mKey];
+            const eData = expenseDatabase[mKey] || [];
+            
+            let mRecd = 0, fRecd = 0, extRecd = 0, totalExp = 0;
+            if (mData) {
+                mData.forEach(m => { if (m.isPaid) { mRecd += m.value; if (m.hasFine) fRecd += 50; extRecd += (m.extraRecd || 0); } });
+            }
+            eData.forEach(e => totalExp += e.amount);
+            
+            let totalIncome = mRecd + fRecd + extRecd;
+            monthlyTotals.push({ mName, totalIncome, totalExp });
+
+            if (totalIncome > maxVal) maxVal = totalIncome;
+            if (totalExp > maxVal) maxVal = totalExp;
+        });
+
+        monthlyTotals.forEach(item => {
+            const incHeight = (item.totalIncome / maxVal) * 100;
+            const expHeight = (item.totalExp / maxVal) * 100;
+            const expenditureMore = item.totalExp > item.totalIncome;
+            const currentSelectedMonth = document.getElementById('month-select').value;
+
+            const col = document.createElement('div');
+            col.className = 'chart-month-column';
+            col.setAttribute('onclick', `selectMonthDirectly('${item.mName}')`);
+            if(item.mName === currentSelectedMonth) col.setAttribute('style', 'background: #eaf2ff; border-radius:4px; font-weight: bold;');
+
+            col.innerHTML = `
+                ${expenditureMore && item.totalExp > 0 ? '<span class="chart-alert">⚠️</span>' : ''}
+                <div class="chart-bars-wrapper">
+                    <div class="chart-bar income" style="height: ${incHeight}%;" data-value="आय: ₹${item.totalIncome.toFixed(0)}"></div>
+                    <div class="chart-bar expense" style="height: ${expHeight}%;" data-value="खर्च: ₹${item.totalExp.toFixed(0)}"></div>
+                </div>
+                <div class="chart-month-label">${item.mName.substring(0,3)}</div>
+            `;
+            chartArea.appendChild(col);
+        });
+    }
+
+    function renderTable() {
+        const key = getStorageKey();
+        const fullMonthData = initCurrentState();
+        const viewFilter = document.getElementById('view-filter').value;
+        const currentMonthName = document.getElementById('month-select').value;
+        
+        const labelEl = document.getElementById('expense-month-label');
+        if(labelEl) labelEl.innerText = currentMonthName;
+        
+        const isCurrentMonthSubmitted = submissionDatabase[key]?.isSubmitted || false;
+        const submitBtn = document.getElementById('submit-action-btn');
+        const unlockBtn = document.getElementById('unlock-action-btn');
+        const excelBtn = document.getElementById('excel-action-btn');
+        const printBtn = document.getElementById('print-action-btn');
+        const banner = document.getElementById('submit-status-banner');
+
+        if(submitBtn && unlockBtn && excelBtn && printBtn && banner) {
+            if (isCurrentMonthSubmitted) {
+                submitBtn.style.display = "none";
+                unlockBtn.style.display = "block";
+                excelBtn.className = "backup-btn active-action";
+                printBtn.className = "print-btn active-action";
+                banner.style.display = "block";
+                banner.innerText = `✔ Submitted on: ${submissionDatabase[key].timestamp}`;
+            } else {
+                submitBtn.style.display = "block";
+                submitBtn.innerText = "🔒 Submit & Lock Month Data";
+                unlockBtn.style.display = "none";
+                excelBtn.className = "backup-btn";
+                printBtn.className = "print-btn";
+                banner.style.display = "none";
+            }
+        }
+
+        const tbody = document.getElementById('table-body');
+        if(!tbody) return;
+        tbody.innerHTML = '';
+
+        if(fullMonthData) {
+            fullMonthData.forEach((member, index) => {
+                // Apply Dropdown Filter system in rendering table view
+                if (viewFilter === 'fine' && !member.hasFine) return;
+                if (viewFilter === 'paidOnly' && !member.isPaid) return;
+                if (viewFilter === 'unpaidOnly' && member.isPaid) return;
+
+                const tr = document.createElement('tr');
+                const fineAmount = member.hasFine ? 50 : 0;
+                const extraAmount = member.isPaid ? (member.extraRecd || 0) : 0;
+                const totalPayableRow = member.value + fineAmount + extraAmount;
+
+                const disabledAttr = isCurrentMonthSubmitted ? "disabled style='pointer-events:none; opacity:0.7;'" : "";
+                const isInputDisabled = (!member.isPaid || isCurrentMonthSubmitted) ? "disabled" : "";
+
+                tr.innerHTML = `
+                    <td class="col-sr">${member.sr}</td>
+                    <td class="col-name">${member.name}</td>
+                    <td class="col-blk">${member.block}</td>
+                    <td class="col-flat">${member.flat}</td>
+                    <td class="col-sqft">${member.sqft}</td>
+                    <td class="col-rate">${member.rate}</td>
+                    <td class="col-maint">₹${member.value.toFixed(1)}</td>
+                    <td class="col-status">
+                        <button id="status-btn-${index}" class="status-btn ${member.isPaid ? 'paid' : ''}" onclick="togglePaid(${index})" ${disabledAttr}>
+                            ${member.isPaid ? 'Paid' : 'Unpaid'}
+                        </button>
+                    </td>
+                    <td class="col-late">
+                        <div class="fine-container">
+                            <input type="checkbox" class="fine-checkbox" ${member.hasFine ? 'checked' : ''} onchange="toggleFine(${index}, this.checked)" ${disabledAttr}>
+                            <span class="fine-label ${member.hasFine ? '' : 'fine-paid'}">${member.hasFine ? '+50' : ''}</span>
+                        </div>
+                    </td>
+                    <td class="col-extra">
+                        <input type="number" id="extra-input-${index}" class="extra-input" value="${member.extraRecd || ''}" placeholder="0" oninput="updateMemberExtra(${index}, this.value)" ${isInputDisabled}>
+                    </td>
+                    <td class="col-type">
+                        <select id="type-select-${index}" class="type-select" onchange="updateCollectionType(${index}, this.value)" ${isInputDisabled}>
+                            ${collectionTypes.map(t => `<option value="${t}" ${member.collectionType === t ? 'selected' : ''}>${t}</option>`).join('')}
+                        </select>
+                    </td>
+                    <td class="col-finemonth">
+                        <select class="fine-month-select" ${member.hasFine ? '' : 'disabled'} onchange="updateRowFineMonth(${index}, this.value)" style="color: ${member.hasFine ? '#d32f2f' : '#777'}" ${disabledAttr}>
+                            <option value="General" ${member.fineMonth === 'General' ? 'selected' : ''}>General</option>
+                            ${monthsArray.map(m => `<option value="${m}" ${member.fineMonth === m ? 'selected' : ''}>${m}</option>`).join('')}
+                        </select>
+                    </td>
+                    <td class="col-total" id="row-total-${index}" style="color: ${member.isPaid ? '#2e7d32' : '#333'}">
+                        ₹${totalPayableRow.toFixed(1)}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        const expenseList = document.getElementById('expense-list');
+        if(!expenseList) return;
+        expenseList.innerHTML = '';
+        
+        (expenseDatabase[key] || []).forEach((exp, idx) => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${exp.title}</td>
+                <td class="text-right">₹${exp.amount.toFixed(2)}</td>
+                <td class="text-center"><button class="delete-btn" onclick="deleteExpense(${idx})" ${isCurrentMonthSubmitted ? "style='display:none;'" : ""}>❌</button></td>
+            `;
+            expenseList.appendChild(tr);
+        });
+
+        if((expenseDatabase[key] || []).length === 0) {
+            expenseList.innerHTML = `<tr><td colspan="3" class="text-center" style="color:#777;">इस महीने कोई खर्च नहीं जोड़ा गया।</td></tr>`;
+        }
+
+        calculateDynamicSumsOnly();
+    }
+
+    function togglePaid(index) {
+        const key = getStorageKey();
+        if (submissionDatabase[key]?.isSubmitted) return;
+        
+        let member = trackerDatabase[key][index];
+        member.isPaid = !member.isPaid;
+        
+        if (!member.isPaid) {
+            member.extraRecd = 0;
+        }
+        
+        saveToLocalStorage();
+        renderTable(); // Keep view-filters synced dynamically on status changes
+    }
+
+    function toggleFine(index, isChecked) {
+        const key = getStorageKey();
+        if (submissionDatabase[key]?.isSubmitted) return;
+        trackerDatabase[key][index].hasFine = isChecked;
+        if(isChecked && trackerDatabase[key][index].fineMonth === "General") {
+            const defaultHeaderMonth = getDefaultFineMonth();
+            trackerDatabase[key][index].fineMonth = defaultHeaderMonth;
+        }
+        saveToLocalStorage();
+        calculateDynamicSumsOnly();
+    }
+
+    function updateRowFineMonth(index, value) {
+        const key = getStorageKey();
+        if (submissionDatabase[key]?.isSubmitted) return;
+        trackerDatabase[key][index].fineMonth = value;
+        saveToLocalStorage();
+        calculateDynamicSumsOnly();
+    }
+
+    function changeFilter() { renderTable(); }
+
+    function exportToCSV() {
+        const year = document.getElementById('year-select').value;
+        const month = document.getElementById('month-select').value;
+        const viewFilter = document.getElementById('view-filter').value;
+        const key = `${year}_${month}`;
+        const fullMonthData = trackerDatabase[key];
+        
+        let csvContent = "\uFEFF";
+        csvContent += `ADARSH MAHAL 2 - ADARSH NAGAR, KONNAGAR, HOOGHLY, WEST BENGAL (PIN: 712246)\n`;
+        csvContent += `MAINTENANCE & EXPENDITURE FINANCIAL REPORT - ${month.toUpperCase()} ${year}\n`;
+        if(submissionDatabase[key]?.isSubmitted) {
+            csvContent += `STATUS: LOCKED & SUBMITTED ON (${submissionDatabase[key].timestamp})\n\n`;
+        } else {
+            csvContent += `STATUS: DRAFT / UN-SUBMITTED\n\n`;
+        }
+        
+        csvContent += "Sr,Name,Block,Flat,Sq.Ft,Rate,Maintenance,Status,Late Fine,Extra Recd,Collection Type,Fine Month,Total Payable\n";
+        
+        let totalMaintTarget = 0;
+        let totalMaintReceived = 0;
+        let totalFineCollected = 0;
+        let totalExtraCollected = 0;
+
+        fullMonthData.forEach(m => {
+            if (viewFilter === 'fine' && !m.hasFine) return;
+            if (viewFilter === 'paidOnly' && !m.isPaid) return;
+            if (viewFilter === 'unpaidOnly' && m.isPaid) return;
+
+            const status = m.isPaid ? "Paid" : "Unpaid";
+            const fineAmt = m.hasFine ? 50 : 0;
+            const extraAmt = m.isPaid ? (m.extraRecd || 0) : 0;
+            const total = m.value + fineAmt + extraAmt;
+            const colType = m.isPaid ? m.collectionType : "-";
+            
+            totalMaintTarget += m.value;
+            if (m.isPaid) {
+                totalMaintReceived += m.value;
+                if (m.hasFine) totalFineCollected += 50;
+                totalExtraCollected += extraAmt;
+            }
+
+            csvContent += `${m.sr},"${m.name}",${m.block},${m.flat},${m.sqft},${m.rate},${m.value.toFixed(1)},${status},${fineAmt},${extraAmt},"${colType}",${m.fineMonth},${total.toFixed(1)}\n`;
+        });
+        
+        let grandTotalCollected = totalMaintReceived + totalFineCollected + totalExtraCollected;
+
+        csvContent += "\n"; 
+        csvContent += `,,,CURRENT MONTH SUMMARY:,,,,,,,,\n`;
+        csvContent += `,,,TOTAL TARGET:,₹ ${totalMaintTarget.toFixed(2)},,,,,,,\n`;
+        csvContent += ` Saras,,,MAINT. RECEIVED:,₹ ${totalMaintReceived.toFixed(2)},,,,,,,\n`;
+        csvContent += ` Saras,,,FINE COLLECTED:,₹ ${totalFineCollected.toFixed(2)},,,,,,,\n`;
+        csvContent += ` Saras,,,EXTRA COLLECTED:,₹ ${totalExtraCollected.toFixed(2)},,,,,,,\n`;
+        csvContent += ` Saras,,,GRAND TOTAL RECD:,₹ ${grandTotalCollected.toFixed(2)},,,,,,,\n`;
+        
+        csvContent += "\n";
+        csvContent += ` Saras,,,EXPENDITURE DETAILS:,,,,,,,,\n`;
+        let totalExpense = 0;
+        (expenseDatabase[key] || []).forEach((e, idx) => {
+            totalExpense += e.amount;
+            csvContent += ` Saras,,,${idx+1},"${e.title}",₹ ${e.amount.toFixed(2)},,,,,,,\n`;
+        });
+        csvContent += ` Saras,,,TOTAL EXPENDITURE:,₹ ${totalExpense.toFixed(2)},,,,,,,\n`;
+        csvContent += ` Saras,,,NET SAVINGS (CONSOLIDATED):,₹ ${(grandTotalCollected - totalExpense).toFixed(2)},,,,,,,\n`;
+
+        csvContent += "\n\n";
+        csvContent += ` Saras,,,YEARLY MONTH-WISE SUMMARY (${year}):,,,,,,,,\n`;
+        csvContent += ` Saras,,,Month,Total Collected,Total Expense,Net Balance,,,,\n`;
+        
+        let yrInc = 0, yrExp = 0;
+        monthsArray.forEach(mName => {
+            const mKey = `${year}_${mName}`;
+            const mData = trackerDatabase[mKey];
+            const eData = expenseDatabase[mKey] || [];
+            let mRecd = 0, fRecd = 0, extRecd = 0, expAmt = 0;
+            if (mData) {
+                mData.forEach(m => { 
+                    if (m.isPaid) { 
+                        mRecd += m.value; 
+                        if (m.hasFine) fRecd += 50; 
+                        extRecd += (m.extraRecd || 0); 
+                    } 
+                });
+            }
+            eData.forEach(e => expAmt += e.amount);
+            yrInc += (mRecd + fRecd + extRecd);
+            yrExp += expAmt;
+            csvContent += ` Saras,${mName},₹ ${(mRecd + fRecd + extRecd).toFixed(1)},₹ ${expAmt.toFixed(1)},₹ ${(mRecd + fRecd + extRecd - expAmt).toFixed(1)},,,,\n`;
+        });
+
+        csvContent += ` Saras,,,-----------------------------------------------,,,,,,,,\n`;
+        csvContent += ` Saras,,,YEARLY GRAND TOTALS (ANNUAL REPORT):,₹ ${yrInc.toFixed(2)},₹ ${yrExp.toFixed(2)},₹ ${(yrInc - yrExp).toFixed(2)},,,,\n`;
+
+        const fileName = `Adarsh_Mahal_2_Report_${month}_${year}.csv`;
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement("a");
+        if (link.download !== undefined) {
+            const url = URL.createObjectURL(blob);
+            link.setAttribute("href", url);
+            link.setAttribute("download", fileName);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    }
+
+    function handlePrintAndSave() {
+        exportToCSV();
+        window.print();
+    }
+
+    window.onload = function() { 
+        const year = "2026";
+        monthsArray.forEach(m => initMonthState(`${year}_${m}`, m));
+    };
+</script>
+</body>
+</html>
